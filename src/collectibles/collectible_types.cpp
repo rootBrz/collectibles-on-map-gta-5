@@ -28,10 +28,11 @@ static bool IsFlightCollected(int index) { return GetGlobalBit(95, index); }
 static bool IsPeyoteCollected(int index) {
   int base = GetConfig().computedOffset + 138;
 
-  int cat = (index >= 21) ? 2 : (index >= 15) ? 1 : 0; // water/highland/land
-  int bitIndex = index - cat * 6;                      // 0..5 within category
-
+  // Category: 0 = Land (15), 1 = Highland (6), 2 = Water (6).
+  int cat = (index >= 21) ? 2 : (index >= 15) ? 1 : 0;
+  int bitIndex = index - (cat == 2 ? 21 : cat == 1 ? 15 : 0);
   uint32_t *word = reinterpret_cast<uint32_t *>(getGlobalPtr(base + 1 + cat));
+
   return word && ((*word >> bitIndex) & 1U);
 }
 
@@ -40,7 +41,7 @@ static bool IsUSJCollected(int index) {
     return false;
 
   Hash statHash = GAMEPLAY::GET_HASH_KEY("USJS_COMPLETED_MASK");
-  int isCompleted = 0;
+  Any isCompleted = 0;
   STATS::STAT_GET_MASKED_INT(statHash, &isCompleted, index, 1, -1);
   return isCompleted != 0;
 }
