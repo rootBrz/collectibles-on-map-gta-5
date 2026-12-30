@@ -14,10 +14,16 @@ void AddCollectibleBlips(CollectibleInfo &info) {
     return;
   }
 
+  const bool sequential =
+      &info == &allCollectibles[static_cast<int>(CollectibleKind::EpsilonTracts)];
+  bool foundNext = false;
   for (int i = 0; i < info.blips.size(); i++) {
     bool collected = info.isCollected && info.isCollected(i);
 
-    if (!collected && info.enabled) {
+    // Only the first missing tract exists. Still visit later slots to clear
+    // their old markers when loading a save with less progress.
+    if (!collected && info.enabled && !(sequential && foundNext)) {
+      foundNext = true;
       if (info.blips[i] == 0) {
         Blip blip = UI::ADD_BLIP_FOR_COORD(info.coords[i][0], info.coords[i][1],
                                            info.coords[i][2]);
